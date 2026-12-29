@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SmartProBono | Immigration Ops</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#112c42;font:16px/1.45 system-ui}header,nav,.row,button,label{display:flex;align-items:center;gap:12px}header,nav,.row{justify-content:space-between}header{max-width:1020px;margin:auto;padding:20px;font-size:18px;letter-spacing:-.7px}b span,small{color:#08746b}button,input,select{font:inherit;color:inherit;border:1px solid #ced9dd;background:white;border-radius:13px;padding:14px;width:100%;text-align:left}button{cursor:pointer;font-weight:600}button:hover,button.on{border-color:#007b70;background:#e7f7f3}header button,nav button,.link{width:auto;padding:9px 13px;font-size:14px}main{margin:2vh auto;max-width:580px;padding:0 16px}nav{gap:4px;margin-bottom:16px;background:#e2e9ea;padding:4px;border-radius:14px}nav button{flex:1;justify-content:center;border:none;background:none}nav .active{background:white;box-shadow:0 1px 4px #1232}article{background:white;border-radius:24px;overflow:hidden;box-shadow:0 8px 32px #1334490d}section{padding:clamp(18px,4vw,32px)}aside{padding:23px;background:#102f46;color:white;position:relative;overflow:hidden}aside:before{content:'';position:absolute;right:-75px;top:-130px;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 12px #226566,0 0 0 24px #194f59,0 0 0 36px #173f50}aside div{position:relative}i{height:5px;background:#567181;border-radius:8px;flex:1}i.done{background:#6fe0bf}h1{font:normal clamp(29px,5vw,37px)/1.1 Georgia;margin:0 0 12px;letter-spacing:-1px}p,footer{color:#546975;font-size:14px;margin:8px 0 20px}footer{text-align:center;margin:16px}small{font-size:12px;font-weight:700;letter-spacing:.6px}button+button{margin-top:9px}nav button+button,.row button{margin:0}.option:before{content:'';width:16px;height:16px;border-radius:50%;border:1px solid #94abae;flex:none}.option.on:before{background:#077d70;box-shadow:inset 0 0 0 4px white;border-color:#077d70}.go,.go:hover{background:#087368;color:white;border:0;justify-content:center;margin-top:22px}.link{color:#087368;background:none;border:none;padding:10px 0}label{display:block;font-weight:600;font-size:14px;margin:15px 0}input,select{margin-top:6px;font-weight:400;font-size:16px;min-width:0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:teal}summary{cursor:pointer;font-weight:650}details,.line{padding:14px 0;border-bottom:1px solid #dde6e9;overflow-wrap:anywhere}.line small{display:block}summary small{display:block;margin:6px 0}aside button{color:white!important}form{margin:0}
+</style>
+<header><b>◈ Smart<span>ProBono</span></b><button onclick="en=!en;draw()" id="lang"></button></header><main id="app"></main>
+<script>
+let en=false,staff=false,step=0,items=[],d={},t=(a,b)=>en?b:a
+const topics=()=>en?['Asylum or removal defense','USCIS interview preparation','Immigration court hearing','Detention or bond','Appeal','Other or unsure']:['Asilo o defensa contra la deportación','Preparación para entrevista de USCIS','Audiencia de inmigración','Detención o fianza','Apelación','Otro o no sé']
+const status=()=>en?['New','Follow up','Contacted','Closed']:['Nueva','Seguimiento','Contactada','Cerrada']
+const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const pick=(k,a)=>'<select name="'+k+'" oninput="d[this.name]=this.selectedIndex">'+a.map((v,i)=>'<option '+(i===(d[k]||0)?'selected':'')+'>'+v+'</option>').join('')+'</select>'
+const field=(k,type='text',rules='')=>'<input autocomplete="off" name="'+k+'" type="'+type+'" value="'+safe(d[k])+'" oninput="d[this.name]=this.value" '+rules+'>'
+const when=()=>en?['No known date','Date scheduled','Unsure']:['Sin fecha conocida','Fecha programada','No sé']
+function summary(x){return [[t('Solicitud','Request'),topics()[x.topic]],[t('Fecha importante','Important date'),x.time===1?x.date:when()[x.time||0]],[t('Estado o región','State or region'),x.region],[t('Contacto','Contact'),x.person+' · '+['WhatsApp',t('Llamada','Phone'), 'Email'][x.method||0]+' · '+(x.method===2?x.email:x.phone)],[t('Idioma preferido','Preferred language'),x.language?'English':'Español'],[t('Origen','Source'),['Instagram','WhatsApp',t('Recomendación','Referral'),t('Otro','Other')][x.source||0]]].map(([k,v])=>'<div class="line"><small>'+k+'</small>'+safe(v)+'</div>').join('')}
+function sample(){Object.assign(d,{person:'Alex Demo',phone:'+1 305 555 0148',email:'alex@example.com',region:d.region||'Florida'});draw()}
+function advance(e){e.preventDefault();if(step===3){items.unshift({...d,state:0});d={}}step++;draw()}
+function draw(){
+document.documentElement.lang=en?'en':'es';lang.innerText=en?'Español':'English'
+let content='',heading='',action=t('Continuar','Continue')+' →'
+if(staff){
+heading=t('Solicitudes','Inquiries')+' ('+items.length+')'
+content=items.length?items.map((x,i)=>'<details '+(!i?'open':'')+'><summary>'+safe(x.person)+' · '+status()[x.state]+'<small>'+topics()[x.topic]+' '+safe(x.time===1?x.date:'')+'</small></summary>'+summary(x)+'<label>'+t('Estado de seguimiento','Follow up status')+'<select onchange="items['+i+'].state=this.selectedIndex;draw()">'+status().map((s,j)=>'<option '+(x.state===j?'selected':'')+'>'+s+'</option>').join('')+'</select></label></details>').join(''):'<p>'+t('Completa una consulta de prueba para verla aquí.','Finish a test inquiry to see it here.')+'</p>'
+content+='<button class="go" onclick="staff=false;if(step===4)step=0;draw()">'+t('Ir al formulario','Open form')+'</button>'
+}else if(step===0){
+heading=t('¿En qué te podemos ayudar?','How can we help?')
+content='<p>'+t('Elige el tema principal de tu consulta.','Choose the main reason for your inquiry.')+'</p>'+topics().map((s,i)=>'<button type="button" class="option '+(d.topic===i?'on':'')+'" onclick="d.topic='+i+';step=1;draw()">'+s+'</button>').join('')
+}else if(step===1){
+heading=topics()[d.topic]
+content='<label>'+t('¿Hay una audiencia, entrevista o fecha límite?','Is there a hearing, interview or deadline?')+pick('time',when()).replace('this.selectedIndex','this.selectedIndex;draw()')+'</label>'+(d.time===1?'<label>'+t('Fecha','Date')+field('date','date','required')+'</label>':'')+'<label>'+t('Estado o región','State or region')+field('region','text','required maxlength=55 pattern=".*\\S.*"')+'</label><label>'+t('¿Cómo nos encontraste?','How did you find us?')+pick('source',['Instagram','WhatsApp',t('Recomendación','Referral'),t('Otro','Other')])+'</label><button class="link" type="button" onclick="sample()">'+t('Usar datos de ejemplo','Use sample details')+'</button>'
+}else if(step===2){
+heading=t('¿Cómo te contactamos?','How can we reach you?')
+d.language??=+en
+content='<button class="link" type="button" onclick="sample()">'+t('Usar datos de ejemplo','Use sample details')+'</button><label>'+t('Nombre','First name')+field('person','text','required maxlength=50 pattern=".*\\S.*"')+'</label><label>'+t('Medio preferido','Preferred channel')+pick('method',['WhatsApp',t('Llamada','Phone'),'Email']).replace('this.selectedIndex','this.selectedIndex;draw()')+'</label><label>'+(d.method===2?'Email'+field('email','email','required maxlength=100'):t('Teléfono','Phone')+field('phone','tel','required maxlength=24 pattern="(?:[^0-9]*[0-9]){7,15}"'))+'</label><label>'+t('Idioma preferido','Preferred language')+pick('language',['Español','English'])+'</label>'
+}else if(step===3){
+heading=t('Revisa tus datos','Review your details')
+content=summary(d)+'<label><input type="checkbox" required> '+t('Simular permiso para contactarme sobre esta consulta.','Simulate permission to contact me about this inquiry.')+'</label>'
+action=t('Simular envío','Simulate submission')
+}else{
+heading=t('Solicitud de prueba creada','Test inquiry created')
+content='<p>'+t('Solo aparece en esta pestaña. No se envió ningún mensaje.','Visible in this tab only. No messages were sent.')+'</p><button class="go" onclick="staff=true;draw()">'+t('Ver bandeja del equipo','View team inbox')+' →</button><button onclick="step=0;draw()">'+t('Otra consulta','Another inquiry')+'</button>'
+}
+app.innerHTML='<nav>'+[t('Consulta','Intake'),t('Equipo','Team')+' ('+items.length+')'].map((v,i)=>'<button class="'+(+staff===i?'active':'')+'" onclick="staff=!!'+i+';draw()">'+v+'</button>').join('')+'</nav><article><aside><div class="row"><strong>'+t('Inmigración','Immigration')+'</strong>'+(staff?'Demo':step===4?'✓':(step+1)+' / 4')+'</div>'+(!staff&&step<4?'<div class="row" style="margin-top:15px">'+[0,1,2,3].map(i=>'<i class="'+(i<=step?'done':'')+'"></i>').join('')+'</div>':'')+'</aside><section><small>DEMO · '+t('Solo datos ficticios','Fictional data only')+'</small><h1 style="margin-top:10px">'+heading+'</h1>'+(!staff&&step>0&&step<4?'<form onsubmit="advance(event)">'+content+'<button class="go">'+action+'</button><button type="button" class="link" onclick="step--;draw()">← '+t('Atrás','Back')+'</button></form>':content)+'</section></article><footer>'+t('Al recargar la página se borran los datos.','Refreshing clears all entries.')+'</footer>'
+window.scrollTo(0,0)
+}
+draw()
+</script></html>
